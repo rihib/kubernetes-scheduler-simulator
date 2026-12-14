@@ -65,6 +65,7 @@ def get_args():
     parser.add_argument('--shuffle-pod', type=str, default="false", help='whether to shuffle pod. true is to shuffle, false (default) respect the submission order')
     parser.add_argument('--workload-inflation-ratio', type=float, default=1, help='workload inflation ratio, <= 1 takes no effects')
     parser.add_argument('-seed','--workload-inflation-seed', type=int, default=233, help='workload inflation seed')
+    parser.add_argument('--tie-break', type=str, default="name", choices=["name", "random"], help='how to pick one node among nodes with the highest score: name (default) picks the smallest node name, random picks uniformly at random using the seed of the run')
     parser.add_argument('-tune', '--workload-tuning-ratio', type=float, default=0, help='workload tuning ratio, <= 0 takes no effects')
     parser.add_argument('-tuneseed','--workload-tuning-seed', type=int, default=233, help='workload tuning seed')
 
