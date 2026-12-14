@@ -164,6 +164,7 @@ func New(opts ...Option) (Interface, error) {
 		scheduler.WithProfiles(kubeSchedulerConfig.ComponentConfig.Profiles...),
 		scheduler.WithAlgorithmSource(kubeSchedulerConfig.ComponentConfig.AlgorithmSource),
 		scheduler.WithPercentageOfNodesToScore(kubeSchedulerConfig.ComponentConfig.PercentageOfNodesToScore),
+		scheduler.WithRandomTieBreak(options.customConfig.RandomTieBreak),
 		scheduler.WithFrameworkOutOfTreeRegistry(bindRegistry),
 		scheduler.WithPodMaxBackoffSeconds(kubeSchedulerConfig.ComponentConfig.PodMaxBackoffSeconds),
 		scheduler.WithPodInitialBackoffSeconds(kubeSchedulerConfig.ComponentConfig.PodInitialBackoffSeconds),

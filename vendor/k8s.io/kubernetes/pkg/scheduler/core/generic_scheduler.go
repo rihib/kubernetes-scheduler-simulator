@@ -19,6 +19,7 @@ package core
 import (
 	"context"
 	"fmt"
+	"math/rand"
 	"sort"
 	"strings"
 	"sync"
@@ -115,6 +116,7 @@ type genericScheduler struct {
 	nodeInfoSnapshot         *internalcache.Snapshot
 	percentageOfNodesToScore int32
 	nextStartNodeIndex       int
+	randomTieBreak           bool
 }
 
 // snapshot snapshots scheduler cache and node infos for all fit and priority
@@ -183,32 +185,27 @@ func (g *genericScheduler) Extenders() []framework.Extender {
 }
 
 // selectHost takes a prioritized list of nodes and then picks one
-// in a reservoir sampling manner from the nodes that had the highest score.
+// from the nodes that had the highest score.
 func (g *genericScheduler) selectHost(nodeScoreList framework.NodeScoreList) (string, error) {
 	if len(nodeScoreList) == 0 {
 		return "", fmt.Errorf("empty priorityList")
 	}
 	maxScore := nodeScoreList[0].Score
-	selected := nodeScoreList[0].Name
-	//cntOfMaxScore := 1
+	tied := []string{nodeScoreList[0].Name}
 	for _, ns := range nodeScoreList[1:] {
 		if ns.Score > maxScore {
 			maxScore = ns.Score
-			selected = ns.Name
-			//cntOfMaxScore = 1
+			tied = tied[:0]
+			tied = append(tied, ns.Name)
 		} else if ns.Score == maxScore {
-			// for reproducibility, choose the smallest lexicographical order if the score remains the same
-			if ns.Name < selected {
-				selected = ns.Name
-			}
-			//cntOfMaxScore++
-			//if rand.Intn(cntOfMaxScore) == 0 {
-			//	// Replace the candidate with probability of 1/cntOfMaxScore
-			//	selected = ns.Name
-			//}
+			tied = append(tied, ns.Name)
 		}
 	}
-	return selected, nil
+	sort.Strings(tied)
+	if g.randomTieBreak {
+		return tied[rand.Intn(len(tied))], nil
+	}
+	return tied[0], nil
 }
 
 // numFeasibleNodesToFind returns the number of feasible nodes that once found, the scheduler stops
@@ -571,11 +568,13 @@ func NewGenericScheduler(
 	cache internalcache.Cache,
 	nodeInfoSnapshot *internalcache.Snapshot,
 	extenders []framework.Extender,
-	percentageOfNodesToScore int32) ScheduleAlgorithm {
+	percentageOfNodesToScore int32,
+	randomTieBreak bool) ScheduleAlgorithm {
 	return &genericScheduler{
 		cache:                    cache,
 		extenders:                extenders,
 		nodeInfoSnapshot:         nodeInfoSnapshot,
 		percentageOfNodesToScore: percentageOfNodesToScore,
+		randomTieBreak:           randomTieBreak,
 	}
 }
