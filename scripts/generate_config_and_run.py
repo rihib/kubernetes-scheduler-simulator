@@ -140,6 +140,8 @@ def generate_cluster_config(args, outdir):
             v['newNode'] = args.new_node
 
             v['customConfig']['shufflePod'] = True if args.shuffle_pod.lower() == "true" else False
+            if args.tie_break == "random":
+                v['customConfig']['randomTieBreak'] = True
             v['customConfig']['exportConfig'] = {}
             v['customConfig']['exportConfig']['podSnapshotYamlFilePrefix'] = args.export_pod_snapshot_yaml_file_prefix
             v['customConfig']['exportConfig']['nodeSnapshotCSVFilePrefix'] = args.export_node_snapshot_csv_file_prefix
