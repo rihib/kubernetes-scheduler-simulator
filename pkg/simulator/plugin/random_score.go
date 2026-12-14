@@ -7,6 +7,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/kubernetes/pkg/scheduler/framework"
 	"math/rand"
+	"sort"
 
 	simontype "github.com/hkust-adsl/kubernetes-scheduler-simulator/pkg/type"
 )
@@ -40,9 +41,12 @@ func (plugin *RandomScorePlugin) Name() string {
 }
 
 func (plugin *RandomScorePlugin) PreScore(ctx context.Context, cycleState *framework.CycleState, pod *corev1.Pod, nodes []*corev1.Node) *framework.Status {
-	n := len(nodes)
-	idx := rand.Intn(n)
-	nodeName := nodes[idx].Name
+	names := make([]string, 0, len(nodes))
+	for _, node := range nodes {
+		names = append(names, node.Name)
+	}
+	sort.Strings(names)
+	nodeName := names[rand.Intn(len(names))]
 	state := &preScoreState{
 		nodeName: nodeName,
 	}
