@@ -108,3 +108,10 @@ func TestTieBreakDefaultAfterRandomRunInTheSameProcess(t *testing.T) {
 	got := runSmallInput(t, "scheduler-name-order.yaml", false)
 	assert.Equal(t, goldenPlacements(t, "placements-name-order.txt"), got)
 }
+
+func TestRandomSchedulerPlacesTheSameWayForTheSameSeed(t *testing.T) {
+	first := runSmallInput(t, "scheduler-random.yaml", false)
+	for run := 0; run < 4; run++ {
+		assert.Equal(t, first, runSmallInput(t, "scheduler-random.yaml", false))
+	}
+}
