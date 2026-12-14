@@ -73,6 +73,8 @@ type Configurator struct {
 
 	// percentageOfNodesToScore specifies percentage of all nodes to score in each scheduling cycle.
 	percentageOfNodesToScore int32
+	// randomTieBreak picks uniformly at random among the nodes with the highest score instead of the smallest name.
+	randomTieBreak bool
 
 	podInitialBackoffSeconds int64
 
@@ -169,6 +171,7 @@ func (c *Configurator) create() (*Scheduler, error) {
 		c.nodeInfoSnapshot,
 		extenders,
 		c.percentageOfNodesToScore,
+		c.randomTieBreak,
 	)
 
 	return &Scheduler{
