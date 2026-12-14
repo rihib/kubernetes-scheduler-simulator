@@ -24,6 +24,7 @@ type SimonMetaData struct {
 
 type CustomConfig struct {
 	ShufflePod              bool                    `json:"shufflePod,omitempty"`
+	RandomTieBreak          bool                    `json:"randomTieBreak,omitempty"`
 	ExportConfig            ExportConfig            `json:"exportConfig,omitempty"`
 	WorkloadInflationConfig WorkloadInflationConfig `json:"workloadInflationConfig,omitempty"`
 	WorkloadTuningConfig    WorkloadTuningConfig    `json:"workloadTuningConfig,omitempty"`
