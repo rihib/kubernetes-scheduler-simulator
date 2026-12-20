@@ -51,10 +51,10 @@ func placementsOf(lines []string) []string {
 
 func runSmallInput(t *testing.T, schedulerConfig string, randomTieBreak bool) []string {
 	t.Helper()
-	return runSmallInputWithHook(t, schedulerConfig, randomTieBreak, nil)
+	return runSmallInputWithHook(t, schedulerConfig, randomTieBreak, 42, nil)
 }
 
-func runSmallInputWithHook(t *testing.T, schedulerConfig string, randomTieBreak bool, onFirstPlacement func()) []string {
+func runSmallInputWithHook(t *testing.T, schedulerConfig string, randomTieBreak bool, tuningSeed int64, onFirstPlacement func()) []string {
 	t.Helper()
 	collector := &logCollector{onFirstPlace: onFirstPlacement}
 	log.AddHook(collector)
@@ -69,7 +69,7 @@ func runSmallInputWithHook(t *testing.T, schedulerConfig string, randomTieBreak 
 		ShufflePod:              true,
 		RandomTieBreak:          randomTieBreak,
 		WorkloadInflationConfig: v1alpha1.WorkloadInflationConfig{Ratio: 1, Seed: 233},
-		WorkloadTuningConfig:    v1alpha1.WorkloadTuningConfig{Ratio: 1.3, Seed: 42},
+		WorkloadTuningConfig:    v1alpha1.WorkloadTuningConfig{Ratio: 1.3, Seed: tuningSeed},
 		TypicalPodsConfig:       v1alpha1.TypicalPodsConfig{IsInvolvedCpuPods: true, PodPopularityThreshold: 95, PodIncreaseStep: 1},
 	}
 	_, err = Simulate(cluster, nil, WithSchedulerConfig(filepath.Join("testdata", schedulerConfig)), WithCustomConfig(customConfig))
@@ -127,7 +127,7 @@ func TestTieBreakRandomIsNotChangedByOtherDrawsFromTheGlobalRandomSource(t *test
 			quiet := runSmallInput(t, "scheduler-"+kind+".yaml", true)
 			stop := make(chan struct{})
 			defer close(stop)
-			noisy := runSmallInputWithHook(t, "scheduler-"+kind+".yaml", true, func() {
+			noisy := runSmallInputWithHook(t, "scheduler-"+kind+".yaml", true, 42, func() {
 				go func() {
 					for {
 						select {
@@ -142,4 +142,9 @@ func TestTieBreakRandomIsNotChangedByOtherDrawsFromTheGlobalRandomSource(t *test
 			assert.Equal(t, quiet, noisy)
 		})
 	}
+}
+
+func TestTieBreakRandomStartsFromTheTuningSeed(t *testing.T) {
+	got := runSmallInputWithHook(t, "scheduler-fgd.yaml", true, 43, nil)
+	assert.Equal(t, goldenPlacements(t, "placements-fgd-random-seed43.txt"), got)
 }
