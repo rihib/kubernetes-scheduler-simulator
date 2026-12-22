@@ -23,6 +23,7 @@ python3 scripts/generate_config_and_run.py \
 - `-tune 1.3`: tuning the workload (either inflate (>1) or shrink (<1)) to match the cluster's GPU capacity. 1.3 means the total GPU request of submitted arrived workloads reaches 130% of cluster's GPU capacity
 - `-tuneseed 42`: random seed. If we inflate the workloads, we sample workloads repeated from the original trace using this seed.
 - `--shuffle-pod=true`: whether to shuffle the pods' order or not (i.e., respect their original order of submission).   
+- `--tie-break random`: how to pick one node among the nodes with the highest score. The default `name` picks the smallest node name. `random` picks one of them uniformly at random with the run's global random source (seeded by `-tuneseed`), so the same seed gives the same choices.
 - `-z snapshot_dir`: directory to save the final state of the cluster in yaml files. This parameter would not affect the results.
 
 ## [`analysis.py`](./analysis.py)

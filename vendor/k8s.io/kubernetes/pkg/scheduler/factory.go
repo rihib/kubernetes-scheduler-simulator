@@ -20,6 +20,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/rand"
 	"time"
 
 	"github.com/google/go-cmp/cmp"
@@ -73,6 +74,7 @@ type Configurator struct {
 
 	// percentageOfNodesToScore specifies percentage of all nodes to score in each scheduling cycle.
 	percentageOfNodesToScore int32
+	randomTieBreak           *rand.Rand
 
 	podInitialBackoffSeconds int64
 
@@ -169,6 +171,7 @@ func (c *Configurator) create() (*Scheduler, error) {
 		c.nodeInfoSnapshot,
 		extenders,
 		c.percentageOfNodesToScore,
+		c.randomTieBreak,
 	)
 
 	return &Scheduler{

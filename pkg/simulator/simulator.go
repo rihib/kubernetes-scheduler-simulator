@@ -164,6 +164,7 @@ func New(opts ...Option) (Interface, error) {
 		scheduler.WithProfiles(kubeSchedulerConfig.ComponentConfig.Profiles...),
 		scheduler.WithAlgorithmSource(kubeSchedulerConfig.ComponentConfig.AlgorithmSource),
 		scheduler.WithPercentageOfNodesToScore(kubeSchedulerConfig.ComponentConfig.PercentageOfNodesToScore),
+		scheduler.WithRandomTieBreak(tieBreakRandom(options.customConfig)),
 		scheduler.WithFrameworkOutOfTreeRegistry(bindRegistry),
 		scheduler.WithPodMaxBackoffSeconds(kubeSchedulerConfig.ComponentConfig.PodMaxBackoffSeconds),
 		scheduler.WithPodInitialBackoffSeconds(kubeSchedulerConfig.ComponentConfig.PodInitialBackoffSeconds),
@@ -174,6 +175,13 @@ func New(opts ...Option) (Interface, error) {
 	}
 
 	return sim, nil
+}
+
+func tieBreakRandom(customConfig v1alpha1.CustomConfig) *rand.Rand {
+	if !customConfig.RandomTieBreak {
+		return nil
+	}
+	return rand.New(rand.NewSource(customConfig.WorkloadTuningConfig.Seed))
 }
 
 // RunCluster with real client in a production cluster or fake client in a simulated cluster.
