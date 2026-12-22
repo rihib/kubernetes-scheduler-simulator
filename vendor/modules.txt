@@ -951,7 +951,7 @@ k8s.io/kube-scheduler/extender/v1
 # k8s.io/kubectl v0.21.0 => k8s.io/kubectl v0.20.5
 ## explicit
 k8s.io/kubectl/pkg/util/resource
-# k8s.io/kubernetes v1.20.5 => github.com/rihib/kubernetes v1.21.0-alpha.0.0.20261214021938-7e50e5c0e30a
+# k8s.io/kubernetes v1.20.5 => github.com/rihib/kubernetes v1.21.0-alpha.0.0.20261220042606-d45e69a94d68
 ## explicit
 k8s.io/kubernetes/cmd/kube-scheduler/app/config
 k8s.io/kubernetes/cmd/kube-scheduler/app/options
@@ -1088,7 +1088,7 @@ sigs.k8s.io/yaml
 # k8s.io/kube-scheduler => k8s.io/kube-scheduler v0.20.5
 # k8s.io/kubectl => k8s.io/kubectl v0.20.5
 # k8s.io/kubelet => k8s.io/kubelet v0.20.5
-# k8s.io/kubernetes => github.com/rihib/kubernetes v1.21.0-alpha.0.0.20261214021938-7e50e5c0e30a
+# k8s.io/kubernetes => github.com/rihib/kubernetes v1.21.0-alpha.0.0.20261220042606-d45e69a94d68
 # k8s.io/legacy-cloud-providers => k8s.io/legacy-cloud-providers v0.20.5
 # k8s.io/metrics => k8s.io/metrics v0.20.5
 # k8s.io/mount-utils => k8s.io/mount-utils v0.20.5

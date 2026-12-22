@@ -116,7 +116,7 @@ type genericScheduler struct {
 	nodeInfoSnapshot         *internalcache.Snapshot
 	percentageOfNodesToScore int32
 	nextStartNodeIndex       int
-	randomTieBreak           bool
+	randomTieBreak           *rand.Rand
 }
 
 // snapshot snapshots scheduler cache and node infos for all fit and priority
@@ -202,8 +202,8 @@ func (g *genericScheduler) selectHost(nodeScoreList framework.NodeScoreList) (st
 		}
 	}
 	sort.Strings(tied)
-	if g.randomTieBreak {
-		return tied[rand.Intn(len(tied))], nil
+	if g.randomTieBreak != nil {
+		return tied[g.randomTieBreak.Intn(len(tied))], nil
 	}
 	return tied[0], nil
 }
@@ -569,7 +569,7 @@ func NewGenericScheduler(
 	nodeInfoSnapshot *internalcache.Snapshot,
 	extenders []framework.Extender,
 	percentageOfNodesToScore int32,
-	randomTieBreak bool) ScheduleAlgorithm {
+	randomTieBreak *rand.Rand) ScheduleAlgorithm {
 	return &genericScheduler{
 		cache:                    cache,
 		extenders:                extenders,
